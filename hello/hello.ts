@@ -67,6 +67,29 @@ export const get = api(
   { expose: true, method: "GET", path: "/hello/:name" },
   async ({ name }: { name: string }): Promise<Response> => {
     const msg = `Hello ${name}!`;
+
+    // Track greeting generation event in Pendo
+    fetch("https://data.pendo.io/data/track", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-pendo-integration-key": "dad7d050-b41d-4850-94aa-5664afaee2fd",
+      },
+      body: JSON.stringify({
+        type: "track",
+        event: "greeting_generated",
+        visitorId: "system",
+        accountId: "system",
+        timestamp: Date.now(),
+        properties: {
+          name: name,
+          message: msg,
+        },
+      }),
+    }).catch(() => {
+      // Silently ignore tracking failures to not affect API responses
+    });
+
     return { message: msg };
   }
 );
